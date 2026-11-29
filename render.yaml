@@ -1,0 +1,56 @@
+# Render Blueprint — Supermarket Debt Ledger (Node.js + Python Flask + PostgreSQL)
+databases:
+  - name: daftar-debts-db
+    plan: free
+    databaseName: daftar_debts
+    user: daftar_user
+
+services:
+  # Primary Web Service: Node.js/Express API + Vanilla HTML/CSS/JS Frontend
+  - type: web
+    name: daftar-alduyun-web
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STRICT_FRAME_OPTIONS
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: daftar-debts-db
+          property: connectionString
+      - key: PYTHON_SERVICE_URL
+        fromService:
+          type: pserv
+          name: daftar-alduyun-python
+          property: hostport
+      - key: PYTHON_SHARED_SECRET
+        generateValue: true
+      - key: ACCESS_TOKEN
+        sync: false
+      - key: ACCESS_PIN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+  # Helper Reporting & Analytics Microservice: Python Flask (PDF/Excel/CSV/Backup/Analytics)
+  - type: pserv
+    name: daftar-alduyun-python
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: daftar-debts-db
+          property: connectionString
+      - key: PYTHON_SHARED_SECRET
+        fromService:
+          type: web
+          name: daftar-alduyun-web
+          envVarKey: PYTHON_SHARED_SECRET

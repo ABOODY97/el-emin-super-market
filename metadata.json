@@ -1,0 +1,6 @@
+{
+  "name": "دفتر الديون — نظام إدارة ديون السوبر ماركت",
+  "description": "تطبيق ويب عربي متكامل وآمن لتسجيل ديون زبائن السوبر ماركت والدفعات يومًا بيوم مع تقارير PDF وExcel وتحليلات ذكية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

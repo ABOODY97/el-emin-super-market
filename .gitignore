@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+*.log
+.env*
+!.env.example

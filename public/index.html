@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>دفتر الديون — نظام إدارة ديون السوبر ماركت</title>
+    <meta
+      name="description"
+      content="تطبيق ويب عربي متكامل وآمن لتسجيل ديون زبائن السوبر ماركت والدفعات يومًا بيوم مع تقارير PDF وExcel وتحليلات ذكية."
+    />
+    <meta property="og:title" content="دفتر الديون — نظام إدارة ديون السوبر ماركت" />
+    <meta
+      property="og:description"
+      content="تطبيق ويب عربي متكامل وآمن لتسجيل ديون زبائن السوبر ماركت والدفعات يومًا بيوم مع تقارير PDF وExcel وتحليلات ذكية."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0F172A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="دفتر الديون" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <!-- Optional Access Gate Screen (shown only if ACCESS_TOKEN or ACCESS_PIN is enabled on server) -->
+    <div id="access-gate" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="access-gate-title">
+      <div class="modal-card modal-sm">
+        <h2 id="access-gate-title" class="section-title">الدخول المحمي إلى دفتر الديون</h2>
+        <p class="muted-text">هذا الدفتر محمي برمز وصول سري أو رقم PIN. أدخل الرمز للمتابعة.</p>
+        <form id="access-gate-form" class="stack-md" novalidate>
+          <div class="field">
+            <label for="access-credential-input">رمز الوصول أو الرقم السري</label>
+            <input
+              id="access-credential-input"
+              type="password"
+              autocomplete="off"
+              required
+              placeholder="أدخل الرمز السري"
+            />
+          </div>
+          <p id="access-gate-error" class="form-error hidden" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">فتح الدفتر</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Offline Status Banner -->
+    <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite">
+      وضع عدم الاتصال — يتم عرض البيانات المخزّنة مؤقتًا. العمليات الجديدة تتطلب اتصالًا بالإنترنت.
+    </div>
+
+    <!-- Desktop & Mobile Top Navigation (Strict 3-Zone Top Bar Contract) -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#today" id="brand-wordmark" class="brand-wordmark">دفتر الديون</a>
+
+        <nav class="desktop-nav" aria-label="التنقل الرئيسي">
+          <button type="button" class="nav-link active" data-tab="today" aria-current="page">اليوم</button>
+          <button type="button" class="nav-link" data-tab="customers">الزبائن</button>
+          <button type="button" class="nav-link" data-tab="analytics">التحليلات</button>
+          <button type="button" class="nav-link" data-tab="settings">الإعدادات</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="btn-open-eod" class="btn btn-primary btn-sm">تقرير نهاية اليوم</button>
+          <button
+            type="button"
+            id="btn-theme-toggle"
+            class="icon-btn"
+            aria-label="تبديل الوضع الليلي"
+            title="تبديل الوضع الليلي"
+          >
+            <svg id="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notification Area -->
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <main class="main-container">
+      <!-- KPI Summary Strip (Full-Width Horizontal Ledger Strip) -->
+      <section class="kpi-strip" aria-label="ملخص الديون">
+        <div class="kpi-cell">
+          <span class="kpi-label">إجمالي الديون في السوق</span>
+          <strong id="kpi-total-market" class="kpi-value num">—</strong>
+          <span id="kpi-store-name" class="kpi-meta">سوبر ماركت البركة</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">ديون اليوم</span>
+          <strong id="kpi-today-debt" class="kpi-value text-debt num">—</strong>
+          <span id="kpi-today-count" class="kpi-meta">—</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">تسديدات اليوم</span>
+          <strong id="kpi-today-payment" class="kpi-value text-payment num">—</strong>
+          <span id="kpi-today-net" class="kpi-meta">الصافي: —</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">المدينون النشطون</span>
+          <strong id="kpi-active-debtors" class="kpi-value num">—</strong>
+          <span id="kpi-overdue-summary" class="kpi-meta">—</span>
+        </div>
+      </section>
+
+      <!-- TAB 1: TODAY & DAY-BY-DAY LEDGER -->
+      <section id="tab-today" class="tab-panel active" aria-label="ديون اليوم ويومًا بيوم">
+        <div class="today-workspace">
+          <!-- Quick Debt Entry Panel -->
+          <aside class="panel entry-panel" aria-label="تسجيل دين جديد">
+            <div class="panel-header">
+              <h1 class="panel-title">تسجيل دين جديد</h1>
+              <button type="button" id="btn-toggle-smart-parse" class="text-btn">
+                إدخال ذكي بالجملة
+              </button>
+            </div>
+
+            <!-- Optional AI Quick Parse Box -->
+            <div id="smart-parse-box" class="inline-panel hidden">
+              <label for="smart-parse-input" class="small-label">اكتب العملية بجملة عادية (مثال: أحمد المحمد أخذ 145 خبز وحليب)</label>
+              <div class="inline-input-row">
+                <input
+                  id="smart-parse-input"
+                  type="text"
+                  maxlength="400"
+                  placeholder="أحمد المحمد أخذ 145 ليرة خبز وحليب..."
+                />
+                <button type="button" id="btn-run-smart-parse" class="btn btn-secondary btn-sm">تحليل</button>
+              </div>
+              <p id="smart-parse-status" class="muted-text small-text hidden"></p>
+            </div>
+
+            <form id="debt-form" class="stack-md" novalidate>
+              <div class="field autocomplete-field">
+                <label for="debt-customer-name">اسم الزبون</label>
+                <input
+                  id="debt-customer-name"
+                  name="customerName"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="60"
+                  autocomplete="off"
+                  placeholder="اكتب اسم الزبون أو اختر من الاقتراحات"
+                />
+                <div
+                  id="customer-suggestions"
+                  class="suggestions-dropdown hidden"
+                  role="listbox"
+                  aria-label="اقتراحات الزبائن"
+                ></div>
+              </div>
+
+              <div class="field">
+                <label for="debt-amount">المبلغ (<span id="debt-currency-label">₺</span>)</label>
+                <input
+                  id="debt-amount"
+                  name="amount"
+                  type="text"
+                  inputmode="decimal"
+                  required
+                  placeholder="0.00"
+                  class="amount-input num"
+                />
+              </div>
+
+              <div class="field">
+                <label for="debt-occurred-at">التاريخ والوقت</label>
+                <input
+                  id="debt-occurred-at"
+                  name="occurredAt"
+                  type="datetime-local"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="debt-note">ملاحظة المشتريات (اختياري)</label>
+                <input
+                  id="debt-note"
+                  name="note"
+                  type="text"
+                  maxlength="300"
+                  placeholder="مثال: خبز وحليب وبيض"
+                />
+              </div>
+
+              <details class="optional-details">
+                <summary>بيانات إضافية للزبون (هاتف / حد ائتماني)</summary>
+                <div class="field-row details-body">
+                  <div class="field">
+                    <label for="debt-phone">رقم الهاتف (اختياري)</label>
+                    <input
+                      id="debt-phone"
+                      name="phone"
+                      type="tel"
+                      maxlength="24"
+                      placeholder="+90 5xx xxx xxxx"
+                      dir="ltr"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="debt-credit-limit">الحد الائتماني (اختياري)</label>
+                    <input
+                      id="debt-credit-limit"
+                      name="creditLimit"
+                      type="text"
+                      inputmode="decimal"
+                      placeholder="مثال: 1000"
+                      class="num"
+                    />
+                  </div>
+                </div>
+              </details>
+
+              <p id="debt-form-error" class="form-error hidden" role="alert"></p>
+
+              <button type="submit" id="btn-submit-debt" class="btn btn-debt btn-lg btn-block">
+                إضافة الدين وحساب الإجمالي
+              </button>
+            </form>
+
+            <!-- Live Calculation Confirmation Box -->
+            <div id="debt-confirmation" class="confirmation-box hidden" role="status" aria-live="polite">
+              <div class="confirmation-header">
+                <strong id="conf-customer-name"></strong>
+                <button type="button" id="btn-undo-last" class="text-btn text-debt">تراجع عن العملية</button>
+              </div>
+              <p id="conf-equation" class="conf-equation num"></p>
+              <p id="conf-warning" class="text-warning small-text hidden"></p>
+            </div>
+          </aside>
+
+          <!-- Day-by-Day Ledger Feed -->
+          <div class="panel ledger-panel">
+            <div class="panel-header wrap-header">
+              <div>
+                <h2 class="panel-title">سجل الديون يومًا بيوم</h2>
+                <p id="ledger-timezone-label" class="muted-text small-text">التوقيت: Europe/Istanbul</p>
+              </div>
+
+              <div class="segmented-control" role="tablist" aria-label="طريقة عرض الأيام">
+                <button type="button" class="seg-btn active" data-day-mode="single" role="tab" aria-selected="true">يوم محدد</button>
+                <button type="button" class="seg-btn" data-day-mode="all" role="tab" aria-selected="false">كل الأيام</button>
+                <button type="button" class="seg-btn" data-day-mode="range" role="tab" aria-selected="false">فترة</button>
+              </div>
+            </div>
+
+            <!-- Single Day Navigation Bar -->
+            <div id="single-day-controls" class="day-nav-bar">
+              <button type="button" id="btn-prev-day" class="btn btn-secondary btn-sm">اليوم السابق</button>
+              <div class="date-input-wrap">
+                <label for="single-day-picker" class="sr-only">اختر يومًا</label>
+                <input id="single-day-picker" type="date" />
+              </div>
+              <button type="button" id="btn-next-day" class="btn btn-secondary btn-sm">اليوم التالي</button>
+              <button type="button" id="btn-jump-today" class="text-btn">اليوم</button>
+            </div>
+
+            <!-- Date Range Filter Bar -->
+            <form id="range-day-controls" class="range-bar hidden">
+              <div class="field compact-field">
+                <label for="range-from">من تاريخ</label>
+                <input id="range-from" type="date" required />
+              </div>
+              <div class="field compact-field">
+                <label for="range-to">إلى تاريخ</label>
+                <input id="range-to" type="date" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">عرض الفترة</button>
+            </form>
+
+            <!-- Period Totals Summary Bar -->
+            <div id="period-summary-bar" class="period-summary hidden">
+              <span>إجمالي الديون: <strong id="period-debt" class="text-debt num">0</strong></span>
+              <span aria-hidden="true">·</span>
+              <span>إجمالي التسديدات: <strong id="period-payment" class="text-payment num">0</strong></span>
+              <span aria-hidden="true">·</span>
+              <span>صافي الفترة: <strong id="period-net" class="num">0</strong></span>
+            </div>
+
+            <!-- Days List Container -->
+            <div id="days-feed" class="days-feed" data-testid="days-feed">
+              <div class="skeleton-row"></div>
+              <div class="skeleton-row"></div>
+              <div class="skeleton-row"></div>
+            </div>
+
+            <div id="days-pagination" class="pagination-bar hidden">
+              <button type="button" id="btn-load-more-days" class="btn btn-secondary">
+                تحميل أيام أقدم
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CUSTOMERS DIRECTORY & LIVE SEARCH -->
+      <section id="tab-customers" class="tab-panel" aria-label="قائمة الزبائن والبحث الفوري">
+        <div class="panel">
+          <div class="panel-header wrap-header">
+            <div>
+              <h2 class="panel-title">الزبائن والأرصدة</h2>
+              <p id="customers-count-meta" class="muted-text small-text">جاري التحميل...</p>
+            </div>
+
+            <div class="customers-toolbar">
+              <div class="search-box">
+                <label for="customer-search-input" class="sr-only">ابحث عن زبون بالاسم أو الهاتف</label>
+                <input
+                  id="customer-search-input"
+                  type="search"
+                  placeholder="بحث فوري بالاسم (يتجاهل الهمزات والتشكيل) أو الهاتف..."
+                  autocomplete="off"
+                />
+              </div>
+              <div class="sort-box">
+                <label for="customer-sort-select" class="sr-only">ترتيب القائمة</label>
+                <select id="customer-sort-select">
+                  <option value="balance_desc">الأكبر دينًا</option>
+                  <option value="recent">الأحدث تعاملًا</option>
+                  <option value="oldest">الأقدم سدادًا</option>
+                  <option value="name_asc">الاسم (أ - ي)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="تصفية الزبائن">
+            <button type="button" class="filter-btn active" data-cust-filter="all">الكل</button>
+            <button type="button" class="filter-btn" data-cust-filter="active">مدينون حاليًا</button>
+            <button type="button" class="filter-btn" data-cust-filter="overdue">متأخرون (+30 يوم)</button>
+            <button type="button" class="filter-btn" data-cust-filter="over_limit">تجاوز الحد الائتماني</button>
+            <button type="button" class="filter-btn" data-cust-filter="settled">مسدَّد بالكامل</button>
+          </div>
+
+          <div id="customers-list" class="customers-list" data-testid="customers-list">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ANALYTICS, TOP DEBTORS, GEMINI ADVISOR & ACTIVITY LOG -->
+      <section id="tab-analytics" class="tab-panel" aria-label="الإحصائيات والتحليلات وسجل النشاط">
+        <div class="analytics-grid">
+          <!-- Gemini Smart Ledger Advisor (High Thinking Mode) -->
+          <div class="panel ai-panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">المستشار المالي الذكي</h2>
+                <p class="muted-text small-text">تحليل عميق لأولويات التحصيل والديون المتأخرة باستخدام Gemini</p>
+              </div>
+            </div>
+
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-ai-preset="من هم الزبائن الأعلى أولوية للتواصل والتحصيل هذا الأسبوع ولماذا؟">
+                أولويات التحصيل
+              </button>
+              <button type="button" class="preset-btn" data-ai-preset="حلل الزبائن المتأخرين وتجاوزات الحد الائتماني واقترح خطة عملية.">
+                تنبيهات المخاطر
+              </button>
+              <button type="button" class="preset-btn" data-ai-preset="قيّم نسبة التحصيل اليومية مقارنة بالديون الجديدة وقدم 3 نصائح لتحسين السيولة.">
+                ملخص السيولة
+              </button>
+            </div>
+
+            <form id="ai-advisor-form" class="inline-input-row">
+              <label for="ai-question-input" class="sr-only">اسأل المستشار الذكي عن دفتر الديون</label>
+              <input
+                id="ai-question-input"
+                type="text"
+                maxlength="500"
+                placeholder="اكتب سؤالك عن الديون أو التحصيل..."
+              />
+              <button type="submit" id="btn-ai-analyze" class="btn btn-primary">تحليل</button>
+            </form>
+
+            <div id="ai-answer-box" class="ai-answer-box hidden" aria-live="polite"></div>
+          </div>
+
+          <!-- Python Financial Metrics -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">مؤشرات التحصيل (Python Analytics)</h2>
+              <button type="button" id="btn-refresh-python-analytics" class="text-btn">تحديث</button>
+            </div>
+            <div id="python-analytics-grid" class="mini-metrics-grid">
+              <div class="skeleton-row"></div>
+            </div>
+          </div>
+
+          <!-- Top 5 Debtors -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">أكبر 5 مدينين</h2>
+            </div>
+            <div id="top-debtors-list" class="ranked-list"></div>
+          </div>
+
+          <!-- Overdue Alerts -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">تنبيهات الديون المتأخرة</h2>
+            </div>
+            <div id="overdue-list" class="ranked-list"></div>
+          </div>
+
+          <!-- Recent General Activity & Audit Log -->
+          <div class="panel span-2">
+            <div class="panel-header">
+              <h2 class="panel-title">سجل النشاط والتدقيق الأمني</h2>
+              <div class="segmented-control">
+                <button type="button" class="seg-btn active" data-activity-mode="tx">آخر العمليات</button>
+                <button type="button" class="seg-btn" data-activity-mode="audit">سجل التدقيق (Audit Log)</button>
+              </div>
+            </div>
+            <div id="activity-feed" class="activity-feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS, EXPORTS, BACKUP & PWA INSTALL -->
+      <section id="tab-settings" class="tab-panel" aria-label="الإعدادات والتصدير والنسخ الاحتياطي">
+        <div class="settings-grid">
+          <!-- Store & Localization Settings -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">إعدادات المتجر والعرض</h2>
+            </div>
+            <form id="settings-form" class="stack-md">
+              <div class="field">
+                <label for="setting-store-name">اسم السوبر ماركت</label>
+                <input id="setting-store-name" type="text" minlength="2" maxlength="60" required />
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="setting-currency">العملة</label>
+                  <select id="setting-currency">
+                    <option value="TRY">ليرة تركية (₺)</option>
+                    <option value="USD">دولار أمريكي ($)</option>
+                    <option value="SAR">ريال سعودي (ر.س)</option>
+                    <option value="JOD">دينار أردني (د.أ)</option>
+                    <option value="IQD">دينار عراقي (د.ع)</option>
+                    <option value="EGP">جنيه مصري (ج.م)</option>
+                    <option value="EUR">يورو (€)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="setting-digit-mode">شكل الأرقام</label>
+                  <select id="setting-digit-mode">
+                    <option value="en">أرقام إنجليزية (123)</option>
+                    <option value="ar">أرقام عربية (١٢٣)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="setting-timezone">المنطقة الزمنية</label>
+                  <select id="setting-timezone">
+                    <option value="Europe/Istanbul">إسطنبول (Europe/Istanbul)</option>
+                    <option value="Asia/Riyadh">الرياض (Asia/Riyadh)</option>
+                    <option value="Asia/Amman">عمّان (Asia/Amman)</option>
+                    <option value="Asia/Baghdad">بغداد (Asia/Baghdad)</option>
+                    <option value="Africa/Cairo">القاهرة (Africa/Cairo)</option>
+                    <option value="Asia/Damascus">دمشق (Asia/Damascus)</option>
+                    <option value="Asia/Beirut">بيروت (Asia/Beirut)</option>
+                    <option value="Asia/Dubai">دبي (Asia/Dubai)</option>
+                    <option value="UTC">التوقيت العالمي (UTC)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="setting-overdue-days">مهلة التنبيه للتأخير (أيام)</label>
+                  <input id="setting-overdue-days" type="number" min="1" max="365" value="30" class="num" />
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+            </form>
+          </div>
+
+          <!-- Exports & Backups (Python Engine) -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">التقارير والنسخ الاحتياطي</h2>
+            </div>
+            <p class="muted-text small-text">
+              تصدير كل الديون والعمليات بالتاريخ والوقت عبر خدمة Python، أو تنزيل نسخة احتياطية كاملة.
+            </p>
+            <div class="field-row export-range-row">
+              <div class="field compact-field">
+                <label for="export-from">من تاريخ (اختياري)</label>
+                <input id="export-from" type="date" />
+              </div>
+              <div class="field compact-field">
+                <label for="export-to">إلى تاريخ (اختياري)</label>
+                <input id="export-to" type="date" />
+              </div>
+            </div>
+            <div class="export-actions">
+              <button type="button" id="btn-export-excel" class="btn btn-primary">تصدير Excel (.xlsx)</button>
+              <button type="button" id="btn-export-csv" class="btn btn-secondary">تصدير CSV (عربي)</button>
+              <button type="button" id="btn-backup-json" class="btn btn-secondary">نسخة احتياطية (JSON)</button>
+            </div>
+
+            <hr class="hairline" />
+
+            <!-- In-App PWA Install Section -->
+            <div class="pwa-install-section">
+              <h3 class="sub-title">تثبيت التطبيق على الهاتف (PWA)</h3>
+              <p id="pwa-status-text" class="muted-text small-text">
+                يمكنك تثبيت دفتر الديون على الشاشة الرئيسية للهاتف للوصول السريع وتصفح البيانات بدون إنترنت.
+              </p>
+              <div class="inline-actions">
+                <button type="button" id="btn-pwa-install" class="btn btn-primary btn-sm hidden">
+                  تثبيت التطبيق على الجهاز
+                </button>
+                <button type="button" id="btn-ios-install-guide" class="btn btn-secondary btn-sm">
+                  طريقة التثبيت على آيفون / أندرويد
+                </button>
+              </div>
+            </div>
+
+            <hr class="hairline" />
+
+            <!-- Security Info -->
+            <div class="security-info">
+              <h3 class="sub-title">حماية الرابط المفتوح</h3>
+              <p id="security-gate-status" class="muted-text small-text">
+                الوصول مفتوح حاليًا لحاملي الرابط. لتقييد الدخول، اضبط متغير البيئة ACCESS_TOKEN أو ACCESS_PIN في إعدادات الاستضافة.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Fixed Bottom Navigation Bar (4 Destinations, Compact <= 15% Sticky Cap) -->
+    <nav class="mobile-bottom-nav" aria-label="التنقل السفلي للجوال">
+      <button type="button" class="mobile-tab active" data-tab="today" aria-current="page">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>اليوم</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="customers">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>الزبائن</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="analytics">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>التحليلات</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="settings">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>الإعدادات</span>
+      </button>
+    </nav>
+
+    <!-- Customer Detail Modal -->
+    <div id="customer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-customer-name">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-customer-name" class="panel-title">—</h2>
+            <p id="modal-customer-meta" class="muted-text small-text"></p>
+          </div>
+          <button type="button" id="btn-close-customer-modal" class="icon-btn" aria-label="إغلاق نافذة الزبون">
+            ✕
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Balance Overview -->
+          <div class="customer-balance-band">
+            <div>
+              <span class="kpi-label">الرصيد الحالي المستحق</span>
+              <strong id="modal-customer-balance" class="balance-hero num">—</strong>
+              <p id="modal-customer-alerts" class="small-text hidden"></p>
+            </div>
+            <div class="balance-totals">
+              <span>إجمالي الديون: <strong id="modal-total-debts" class="text-debt num">0</strong></span>
+              <span>إجمالي المسدَّد: <strong id="modal-total-paid" class="text-payment num">0</strong></span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="modal-actions-row">
+            <button type="button" id="btn-copy-statement" class="btn btn-secondary btn-sm">نسخ كشف الحساب</button>
+            <a id="btn-whatsapp-statement" class="btn btn-payment btn-sm" href="#" target="_blank" rel="noopener noreferrer">
+              مشاركة عبر واتساب
+            </a>
+            <button type="button" id="btn-export-customer-pdf" class="btn btn-secondary btn-sm">تصدير PDF</button>
+            <button type="button" id="btn-toggle-edit-customer" class="btn btn-secondary btn-sm">تعديل البيانات</button>
+            <button type="button" id="btn-request-archive" class="text-btn text-debt">أرشفة الزبون</button>
+          </div>
+
+          <!-- Inline Archive Confirmation (No window.confirm) -->
+          <div id="archive-confirm-box" class="inline-panel danger-panel hidden">
+            <p class="small-text">
+              هل أنت متأكد من أرشفة هذا الزبون؟ يتم تنفيذ حذف ناعم (Soft Delete) مع الاحتفاظ بسجل التدقيق.
+            </p>
+            <div class="inline-actions">
+              <button type="button" id="btn-confirm-archive" class="btn btn-debt btn-sm">نعم، أرشفة الزبون</button>
+              <button type="button" id="btn-cancel-archive" class="btn btn-secondary btn-sm">إلغاء</button>
+            </div>
+          </div>
+
+          <!-- Edit Customer Form -->
+          <form id="edit-customer-form" class="inline-panel stack-sm hidden">
+            <div class="field-row">
+              <div class="field">
+                <label for="edit-customer-name">الاسم</label>
+                <input id="edit-customer-name" type="text" minlength="2" maxlength="60" required />
+              </div>
+              <div class="field">
+                <label for="edit-customer-phone">الهاتف</label>
+                <input id="edit-customer-phone" type="tel" maxlength="24" dir="ltr" />
+              </div>
+              <div class="field">
+                <label for="edit-customer-limit">الحد الائتماني</label>
+                <input id="edit-customer-limit" type="text" inputmode="decimal" class="num" />
+              </div>
+            </div>
+            <div class="inline-actions">
+              <button type="submit" class="btn btn-primary btn-sm">حفظ التعديلات</button>
+              <button type="button" id="btn-cancel-edit-customer" class="btn btn-secondary btn-sm">إلغاء</button>
+            </div>
+          </form>
+
+          <!-- Record Payment Form -->
+          <form id="payment-form" class="payment-panel stack-sm" novalidate>
+            <div class="panel-header compact-header">
+              <h3 class="sub-title">تسجيل تسديد (دفعة)</h3>
+              <button type="button" id="btn-fill-full-payment" class="text-btn text-payment">
+                تعبئة كامل المبلغ
+              </button>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="payment-amount">مبلغ التسديد</label>
+                <input
+                  id="payment-amount"
+                  type="text"
+                  inputmode="decimal"
+                  required
+                  placeholder="0.00"
+                  class="num"
+                />
+              </div>
+              <div class="field">
+                <label for="payment-occurred-at">تاريخ ووقت الدفعة</label>
+                <input id="payment-occurred-at" type="datetime-local" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="payment-note">ملاحظة الدفعة (اختياري)</label>
+              <input id="payment-note" type="text" maxlength="300" placeholder="مثال: دفعة نقدية" />
+            </div>
+            <p id="payment-form-error" class="form-error hidden" role="alert"></p>
+            <div class="inline-actions">
+              <button type="submit" id="btn-submit-payment" class="btn btn-payment">تسجيل الدفعة</button>
+              <button type="button" id="btn-full-settle" class="btn btn-secondary">تسديد كامل الرصيد</button>
+            </div>
+          </form>
+
+          <!-- Customer History Grouped By Day -->
+          <div class="customer-history-section">
+            <h3 class="sub-title">سجل العمليات مجمّعًا حسب اليوم</h3>
+            <div id="modal-customer-history" class="days-feed"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- End-of-Day Report Modal -->
+    <div id="eod-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="eod-title">
+      <div class="modal-card modal-md">
+        <div class="modal-header">
+          <h2 id="eod-title" class="panel-title">تقرير نهاية اليوم</h2>
+          <button type="button" id="btn-close-eod" class="icon-btn" aria-label="إغلاق تقرير نهاية اليوم">✕</button>
+        </div>
+        <div class="modal-body stack-md">
+          <div class="inline-input-row">
+            <label for="eod-date-picker" class="small-label">تاريخ التقرير</label>
+            <input id="eod-date-picker" type="date" />
+          </div>
+          <div id="eod-metrics" class="mini-metrics-grid"></div>
+          <pre id="eod-preview" class="report-preview"></pre>
+          <div class="inline-actions">
+            <button type="button" id="btn-copy-eod" class="btn btn-secondary">نسخ التقرير</button>
+            <a id="btn-whatsapp-eod" class="btn btn-payment" href="#" target="_blank" rel="noopener noreferrer">
+              مشاركة عبر واتساب
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PWA Install Guide Modal (iOS Safari / Android) -->
+    <div id="pwa-guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pwa-guide-title">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h2 id="pwa-guide-title" class="panel-title">تثبيت دفتر الديون على هاتفك</h2>
+          <button type="button" id="btn-close-pwa-guide" class="icon-btn" aria-label="إغلاق دليل التثبيت">✕</button>
+        </div>
+        <div class="modal-body stack-md">
+          <div>
+            <h3 class="sub-title">على آيفون (Safari)</h3>
+            <p class="muted-text small-text">1. اضغط على زر المشاركة في أسفل المتصفح. 2. اختر «إضافة إلى الشاشة الرئيسية».</p>
+          </div>
+          <div>
+            <h3 class="sub-title">على أندرويد (Chrome)</h3>
+            <p class="muted-text small-text">1. اضغط على قائمة النقاط الثلاث في أعلى المتصفح. 2. اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
+          </div>
+          <button type="button" id="btn-close-pwa-guide-ok" class="btn btn-primary btn-block">حسنًا</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
